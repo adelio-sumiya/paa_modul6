@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:paa_modul6/models/car_model.dart';
 import 'package:paa_modul6/screens/auth/login_screen.dart';
+import 'package:paa_modul6/screens/booking/booking_form_screen.dart';
+import 'package:paa_modul6/screens/booking/booking_list_screen.dart';
 import 'package:paa_modul6/screens/car/car_form_screen.dart';
+import 'package:paa_modul6/screens/payment/payment_list_screen.dart';
 import 'package:paa_modul6/services/auth_service.dart';
 import 'package:paa_modul6/services/car_service.dart';
 import 'package:paa_modul6/widgets/car_card.dart';
@@ -127,6 +130,32 @@ class _CarListScreenState extends State<CarListScreen> {
     }
   }
 
+  Future<void> _openBookingForm(CarModel car) async {
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => BookingFormScreen(car: car)),
+    );
+    if (result == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lihat status booking di menu Booking')),
+      );
+    }
+  }
+
+  Future<void> _openBookingList() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const BookingListScreen()),
+    );
+  }
+
+  Future<void> _openPaymentList() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentListScreen()),
+    );
+  }
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -144,6 +173,16 @@ class _CarListScreenState extends State<CarListScreen> {
         backgroundColor: const Color(0xFF1A1A2E),
         foregroundColor: Colors.white,
         actions: [
+          IconButton(
+            tooltip: isAdmin ? 'Konfirmasi Booking' : 'Booking Saya',
+            onPressed: _openBookingList,
+            icon: const Icon(Icons.list_alt),
+          ),
+          IconButton(
+            tooltip: isAdmin ? 'Verifikasi Pembayaran' : 'Pembayaran Saya',
+            onPressed: _openPaymentList,
+            icon: const Icon(Icons.payments_outlined),
+          ),
           IconButton(
             tooltip: 'Logout',
             onPressed: _logout,
@@ -230,6 +269,7 @@ class _CarListScreenState extends State<CarListScreen> {
           final car = _cars[index];
           return CarCard(
             car: car,
+            onTap: !isAdmin ? () => _openBookingForm(car) : null,
             onEdit: isAdmin ? () => _openForm(car) : null,
             onDelete: isAdmin ? () => _deleteCar(car) : null,
           );

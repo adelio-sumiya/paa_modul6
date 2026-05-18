@@ -120,6 +120,17 @@ class CarCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (onTap != null) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: car.isAvailable ? onTap : null,
+                    icon: const Icon(Icons.event_available),
+                    label: const Text('Pesan Mobil'),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
